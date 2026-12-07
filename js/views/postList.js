@@ -1,4 +1,4 @@
-import { state } from '../store.js';
+import { postsInCategory } from '../store.js';
 import { postCard } from '../components/postCard.js';
 import { emptyState } from '../components/emptyState.js';
 import { byNewest } from '../utils/sort.js';
@@ -11,8 +11,9 @@ const FILTERS = [
 
 export function render(el, params, query) {
   const filter = FILTERS.some(([key]) => key === query.status) ? query.status : 'all';
-  const count = (key) => (key === 'all' ? state.posts.length : state.posts.filter((p) => p.status === key).length);
-  const posts = state.posts
+  const blogPosts = postsInCategory('blog'); // 경제·장사 노트는 각 카테고리 화면에서 본다
+  const count = (key) => (key === 'all' ? blogPosts.length : blogPosts.filter((p) => p.status === key).length);
+  const posts = blogPosts
     .filter((p) => filter === 'all' || p.status === filter)
     .sort(byNewest('created_at'));
 

@@ -1,4 +1,4 @@
-import { state, findPost, findTask, tagsOfPost, tagsOfTask, tasksOfPost } from '../store.js';
+import { state, findPost, findTask, tagsOfPost, tagsOfTask, tasksOfPost, categoryOf, CATEGORY_INFO } from '../store.js';
 import { savePost } from '../models/post.js';
 import { notFound } from '../components/emptyState.js';
 import { escapeHtml } from '../utils/dom.js';
@@ -20,6 +20,10 @@ export function render(el, { id }, query) {
   // 할 일 화면에서 "회고 쓰기"로 들어온 경우 (#/posts/new?task=...)
   const fromTask = !editing && query.task ? findTask(query.task) : null;
 
+  // 카테고리: 수정이면 원래 글의 것, 새 글이면 주소의 ?category= (경제·장사 노트), 없으면 블로그
+  const category = editing ? categoryOf(editing) : categoryOf({ category: query.category });
+  const isBlog = category === 'blog';
+
   const title = editing?.title ?? (fromTask ? `${fromTask.title} 회고` : '');
   const content = editing?.content ?? (fromTask ? RETRO_TEMPLATE : '');
   const tagNames = (editing ? tagsOfPost(id) : fromTask ? tagsOfTask(fromTask.id) : []).map((t) => t.name);
@@ -33,7 +37,7 @@ export function render(el, { id }, query) {
   el.innerHTML = `
     <form class="editor" id="editor">
       <div class="editor__top">
-        <a class="back-link" href="${editing ? `#/posts/${id}` : '#/posts'}">← 취소</a>
+        <a class="back-link" href="${editing ? `#/posts/${id}` : CATEGORY_INFO[category].home}">← 취소</a>
         <div class="editor__buttons">
           <button class="btn btn--ghost" name="intent" value="draft">임시저장</button>
           <button class="btn btn--primary" name="intent" value="published">
@@ -45,7 +49,7 @@ export function render(el, { id }, query) {
       <input name="title" class="input editor__title" placeholder="제목" value="${escapeHtml(title)}" autocomplete="off">
       <input name="tags" class="input" placeholder="태그 (예: 회고, 공부)" value="${escapeHtml(tagNames.join(', '))}">
 
-      <details class="editor__tasks" ${linkedIds.size ? 'open' : ''}>
+      <details class="editor__tasks" ${linkedIds.size ? 'open' : ''} ${isBlog ? '' : 'hidden'}>
         <summary>연결할 할 일 <span class="muted" data-linked-count>(${linkedIds.size}개 선택)</span></summary>
         <div class="editor__task-list">
           ${taskOptions.length
@@ -99,6 +103,7 @@ export function render(el, { id }, query) {
       tags: form.elements.tags.value,
       status: e.submitter?.value ?? 'draft',
       taskIds: [...form.querySelectorAll('input[name="taskIds"]:checked')].map((i) => i.value),
+      category,
     });
     location.hash = `#/posts/${post.id}`;
   });

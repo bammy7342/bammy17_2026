@@ -1,0 +1,229 @@
+/* =========================================================
+   홈: 표지 바퀴
+   - 표지 크기·위치·회전은 js/components/coverCarousel.js가 계산한다.
+   - 표지 안 글자는 em 단위 → 표지 크기에 맞춰 함께 커지고 작아진다.
+   ========================================================= */
+
+/* 홈에서는 사이드바 없이 화면 전체를 쓴다 */
+.is-home .app {
+  grid-template-columns: 1fr;
+}
+
+.is-home .sidebar {
+  display: none;
+}
+
+.is-home .main {
+  padding: 0;
+}
+
+.view--home {
+  max-width: none;
+}
+
+.shelf {
+  --serif: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", Georgia, serif;
+
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.shelf__header {
+  position: relative;
+  padding: var(--space-5) 0 0;
+  text-align: center;
+}
+
+/* 오른쪽 위 작은 링크 (로그인 전: 로그인 / 로그인 후: 메뉴) */
+.shelf__login {
+  position: absolute;
+  top: calc(var(--space-5) + 0.35rem);
+  right: var(--space-5);
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.shelf__login:hover {
+  color: var(--color-text);
+}
+
+.shelf__logo {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  font-style: italic;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- 무대 ---------- */
+.shelf__stage {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y; /* 가로 드래그는 바퀴, 세로는 페이지 스크롤 */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.shelf__stage.is-dragging {
+  cursor: grabbing;
+}
+
+/* ---------- 표지 ---------- */
+.cover {
+  position: absolute;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cover:focus-visible {
+  outline: none;
+}
+
+.cover:focus-visible .cover__face {
+  outline: 3px solid var(--color-text);
+  outline-offset: 4px;
+}
+
+.cover__face {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--cover-color);
+  color: #fff;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.12);
+  transition: box-shadow 250ms ease;
+}
+
+.cover.is-active .cover__face {
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.4);
+}
+
+/* 위 오른쪽 아주 작은 글씨 */
+.cover__tiny {
+  position: absolute;
+  top: 0.9em;
+  right: 0.9em;
+  font-size: 0.38em;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+
+/* 세리프 제목 */
+.cover__title {
+  display: -webkit-box;
+  overflow: hidden;
+  padding: 1.3em 1.6em 0 0.6em;
+  font-family: var(--serif);
+  font-size: 1.85em;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  word-break: keep-all; /* 한글은 띄어쓰기 단위로 줄바꿈 */
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+
+/* 아래 왼쪽 큰 번호 */
+.cover__number {
+  position: absolute;
+  bottom: 0.35em;
+  left: 0.35em;
+  font-family: var(--serif);
+  font-size: 2.7em;
+  line-height: 1;
+}
+
+/* 아래 오른쪽 작은 정보 */
+.cover__info {
+  position: absolute;
+  right: 0.9em;
+  bottom: 1em;
+  font-size: 0.5em;
+  line-height: 1.5;
+  text-align: right;
+  white-space: nowrap;
+  opacity: 0.9;
+}
+
+/* 표지 위에 세로로 붙는 라벨 (바퀴 바깥쪽을 향해 읽힘) */
+.cover__label {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 60%;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0.55;
+  transform: rotate(-90deg);
+  transform-origin: left bottom;
+  transition: opacity 250ms ease;
+  pointer-events: none;
+}
+
+.cover__label strong,
+.cover__label span {
+  display: block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cover__label strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.cover.is-active .cover__label {
+  opacity: 1;
+}
+
+/* 빈 자리(준비 중) 표지: 글자 없는 파스텔 무지개 판 (색은 home.js의 emptyColor)
+   겹쳐도 한 장씩 구분되게 옆 그림자 */
+.cover--empty .cover__face {
+  box-shadow: -4px 0 14px -6px rgb(0 0 0 / 0.22);
+}
+
+.cover--empty.is-active .cover__face {
+  box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.4);
+}
+
+/* 누르면 떠오르며 열리는 효과 */
+.cover.is-opening .cover__face {
+  animation: cover-open 300ms ease-in forwards;
+}
+
+@keyframes cover-open {
+  to {
+    opacity: 0;
+    transform: translateY(-24px) scale(1.15);
+  }
+}
+
+/* ---------- 아래 안내 ---------- */
+.shelf__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4) var(--space-5);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+
+.shelf__caption strong {
+  font-weight: 700;
+}
+
+.shelf__caption span,
+.shelf__hint {
+  color: var(--color-text-muted);
+}

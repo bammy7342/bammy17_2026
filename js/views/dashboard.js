@@ -1,4 +1,4 @@
-import { state, tagUsageCount } from '../store.js';
+import { state, tagUsageCount, postsInCategory } from '../store.js';
 import { taskItem, bindTaskActions } from '../components/taskItem.js';
 import { quickAddForm, bindQuickAdd } from '../components/quickAdd.js';
 import { postCard } from '../components/postCard.js';
@@ -34,9 +34,10 @@ export function render(el) {
   const doneTasks = state.tasks.filter((t) => t.status === 'done');
   const doneThisWeek = doneTasks.filter((t) => isWithinDays(t.completed_at, 7)).length;
   const recentDone = [...doneTasks].sort(byNewest('completed_at')).slice(0, 4);
-  const recentPosts = [...state.posts].sort(byNewest('updated_at')).slice(0, 3);
-  const published = state.posts.filter((p) => p.status === 'published').length;
-  const drafts = state.posts.length - published;
+  const blogPosts = postsInCategory('blog'); // 경제·장사 노트는 제외
+  const recentPosts = [...blogPosts].sort(byNewest('updated_at')).slice(0, 3);
+  const published = blogPosts.filter((p) => p.status === 'published').length;
+  const drafts = blogPosts.length - published;
   const tags = state.tags
     .filter((t) => tagUsageCount(t.id) > 0) // 쓰는 곳이 없는 태그는 숨김
     .sort((a, b) => tagUsageCount(b.id) - tagUsageCount(a.id));

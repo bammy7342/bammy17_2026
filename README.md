@@ -41,7 +41,8 @@ assets/               이미지, 아이콘
 
 | 주소 | 화면 |
 |---|---|
-| `#/` | 대시보드 |
+| `#/` | 홈: 표지 바퀴 (드래그로 돌리고, 표지를 눌러 열기) |
+| `#/dashboard` | 오늘 (대시보드) |
 | `#/tasks` | 할 일 목록 (`?status=todo|doing|done`) |
 | `#/tasks/:id` | 할 일 상세 |
 | `#/posts` | 글 목록 (`?status=published|draft`) |
@@ -49,11 +50,33 @@ assets/               이미지, 아이콘
 | `#/posts/:id` | 글 읽기 |
 | `#/posts/:id/edit` | 글 수정 |
 | `#/tags/:name` | 태그별 할 일과 글 |
+| `#/novel` | 카테고리 02 창작: 작품 목록 |
+| `#/novel/:id` | 작품 상세 (회차 목록·순서 바꾸기) |
+| `#/novel/:id/write` | 새 회차 쓰기 |
+| `#/novel/:id/chapters/:cid` | 회차 읽기 (`/edit`: 수정) |
+| `#/economy` | 카테고리 03 경제: 투자 노트 + 관심종목 |
+| `#/business` | 카테고리 04 장사: 장사 노트 |
 
-## Supabase로 옮길 때
+경제·장사 노트는 글(`posts`)과 같은 테이블에 `category`(`economy`/`business`)로 구분해 저장한다.
+기존 Supabase 프로젝트에는 `supabase/002-categories.sql`을 한 번 실행해야 한다.
 
-1. `js/storage/supabaseAdapter.js`를 만들고 `localAdapter.js`와 같은 이름의 async 함수를 export한다.
-2. `js/storage/index.js`의 import 경로를 바꾼다.
-3. 테이블: `tasks`, `posts`, `tags`, `task_posts`, `task_tags`, `post_tags` (로컬 데이터와 같은 모양).
-4. 모든 테이블에 RLS를 켠다. 프런트에는 anon key만 넣고 service_role key는 절대 넣지 않는다.
-5. 기존 데이터는 사이드바의 **백업 내보내기** JSON으로 옮긴다.
+## 저장 방식
+
+`js/config.js`의 두 값이 비어 있으면 **localStorage**, 채우면 **Supabase**를 쓴다.
+
+| 파일 | 역할 |
+|---|---|
+| `supabase/schema.sql` | 테이블, 연결 테이블, `updated_at` 트리거, RLS(본인 데이터만) |
+| `js/config.js` | Supabase Project URL과 anon(publishable) 키 |
+| `js/storage/supabaseAdapter.js` | `localAdapter.js`와 같은 함수를 Supabase로 구현 |
+| `js/auth.js`, `js/views/login.js` | 이메일 + 비밀번호 로그인 (Supabase 모드에서만) |
+
+### Supabase 연결 순서
+
+1. Supabase 대시보드 → **SQL Editor** → `supabase/schema.sql` 전체를 붙여 넣고 **Run**.
+2. **Project Settings → API**에서 Project URL과 anon(또는 publishable) 키를 `js/config.js`에 넣는다.
+   service_role / secret 키는 절대 넣지 않는다.
+3. **Authentication → URL Configuration**에서 Site URL을 `http://127.0.0.1:5500`(Live Server 주소)으로,
+   Redirect URLs에 `http://127.0.0.1:5500/**`를 추가한다. (가입 인증 메일 링크가 이 주소로 돌아온다)
+4. 앱을 열고 회원가입 → 메일 인증 → 로그인.
+5. 로컬에 있던 데이터는 config를 채우기 **전에** 백업 내보내기 → 연결 후 로그인 → 백업 가져오기로 옮긴다.

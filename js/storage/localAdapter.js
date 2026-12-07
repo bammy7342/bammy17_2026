@@ -14,7 +14,14 @@ import { nowIso } from '../utils/date.js';
 
 const KEY = 'bammy17:db:v1';
 const LOCAL_USER_ID = 'local'; // 로그인 전 임시 사용자. Supabase에서는 auth.uid()가 들어간다.
-const TABLES = ['tasks', 'posts', 'tags', 'task_posts', 'task_tags', 'post_tags'];
+const TABLES = ['tasks', 'posts', 'tags', 'task_posts', 'task_tags', 'post_tags', 'novels', 'chapters', 'watchlist'];
+
+// 범용 테이블(list/insert/update/remove로 다루는 것)의 기본값 — Supabase 컬럼 기본값과 같게
+const DEFAULTS = {
+  novels: { title: '', genre: '', synopsis: '', status: 'writing' },
+  chapters: { novel_id: null, title: '', content: '', sort_order: 0, status: 'draft' },
+  watchlist: { market: 'KR', symbol: '', name: '', memo: '' },
+};
 
 const emptyDb = () => Object.fromEntries(TABLES.map((t) => [t, []]));
 
@@ -94,6 +101,7 @@ export async function createPost(data) {
     title: '',
     content: '',
     status: 'draft', // 'draft' | 'published'
+    category: 'blog', // 'blog' | 'economy' | 'business'
     ...data,
   });
 }
@@ -169,6 +177,26 @@ export async function setPostTags(post_id, tagIds) {
   db.post_tags = db.post_tags
     .filter((l) => l.post_id !== post_id)
     .concat(tagIds.map((tag_id) => ({ post_id, tag_id })));
+  write(db);
+}
+
+// ---------- 범용 (작품·회차·관심종목처럼 연결이 단순한 테이블) ----------
+export async function list(table) {
+  return read()[table] ?? [];
+}
+
+export async function insert(table, data) {
+  return insertRow(table, { ...(DEFAULTS[table] ?? {}), ...data });
+}
+
+export async function update(table, id, patch) {
+  return updateRow(table, id, patch);
+}
+
+export async function remove(table, id) {
+  const db = read();
+  db[table] = db[table].filter((r) => r.id !== id);
+  if (table === 'novels') db.chapters = db.chapters.filter((c) => c.novel_id !== id); // 작품을 지우면 회차도
   write(db);
 }
 

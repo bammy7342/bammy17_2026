@@ -1,4 +1,4 @@
-import { findPost, tagsOfPost, tasksOfPost } from '../store.js';
+import { findPost, tagsOfPost, tasksOfPost, categoryOf, CATEGORY_INFO } from '../store.js';
 import { removePost } from '../models/post.js';
 import { tagChips } from '../components/tagChip.js';
 import { notFound } from '../components/emptyState.js';
@@ -15,11 +15,12 @@ export function render(el, { id }) {
   }
 
   const tasks = tasksOfPost(id);
+  const back = CATEGORY_INFO[categoryOf(post)]; // 블로그 글이면 글 목록, 노트면 경제/장사로 돌아감
   const created = formatDate(post.created_at);
   const updated = formatDate(post.updated_at);
 
   el.innerHTML = `
-    <a class="back-link" href="#/posts">← 글 목록</a>
+    <a class="back-link" href="${back.home}">← ${back.name}</a>
 
     <article class="post">
       <header class="post__header">
@@ -58,7 +59,7 @@ export function render(el, { id }) {
 
   el.querySelector('[data-delete]').addEventListener('click', async () => {
     if (!(await confirmDialog('이 글을 삭제할까요?'))) return;
-    location.hash = '#/posts';
+    location.hash = back.home;
     await removePost(id);
   });
 }

@@ -1,0 +1,45 @@
+/* 로그인 화면 */
+
+.auth {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 400px;
+  margin: var(--space-6) auto 0;
+  padding: var(--space-6);
+}
+
+.auth__title {
+  font-size: var(--fs-xl);
+  letter-spacing: -0.02em;
+}
+
+.auth__desc {
+  font-size: var(--fs-sm);
+}
+
+.auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.auth__message {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
+  color: var(--color-danger);
+  font-size: var(--fs-sm);
+}
+
+.auth__message[data-kind="info"] {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
